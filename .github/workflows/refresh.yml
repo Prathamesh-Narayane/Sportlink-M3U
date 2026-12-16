@@ -1,0 +1,24 @@
+name: Refresh authorized SPORTLINK M3U
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "*/30 * * * *"
+permissions:
+  contents: write
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Build dynamic playlist
+        run: python build_playlist.py
+      - name: Commit playlist if changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add sportlink_dynamic.m3u
+          git diff --cached --quiet || git commit -m "Refresh authorized dynamic M3U"
+          git push
